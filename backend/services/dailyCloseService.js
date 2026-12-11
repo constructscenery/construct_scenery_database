@@ -7,6 +7,12 @@ async function captureDailyClose(pool, now = new Date()) {
  const date=ukToday(now), client=await pool.connect();
  try{
   await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ');
+  // A completed observation must not depend on today's mutable source records on retry.
+  const existing=await client.query('SELECT report_date FROM daily_control_room_snapshots WHERE report_date=$1',[date]);
+  if(existing.rows.length){
+   await client.query('COMMIT');
+   return {date,created:false};
+  }
   const daily=await loadDaily(client,{from:date,to:date},now);
   const {rows:productions}=await client.query("SELECT id,name,production_code,status,contract_type FROM productions WHERE status IN ('pre_production','active_build','strike')");
   const pl=await buildProductionPL(client,productions);
