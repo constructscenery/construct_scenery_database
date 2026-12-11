@@ -17,3 +17,6 @@ Scores are indicative engineering judgments, not certification. Do not increase 
 Existing guest policy includes forecasting writes, IT credential reads and backup download routes. Do not broaden access. Restrict these privileges after reviewing business intent, frontend behavior, existing tests and staff needs. No claim of a completed penetration test.
 ## Operational release gate
 CI is not a substitute for staging. Confirm secure backup restore on isolated database, encryption key availability, log review, rollback, access and full payroll/cost loop. No production merge or deployment before approval.
+
+## Security increment — sensitive data
+Guest access to decrypted IT credentials and export downloads removed, with explicit staff role gates and no-store responses. Existing accountant/coordinator access retained pending owner approval of a narrower role matrix. Tests verify 401/403, no underlying DB/download call on denial and no-store on successful reads. Forecasting writes, other guest access to payroll/crew reports, and export storage protection remain for review. The repository is public; owner should review whether this is intentional, and check Git history for secrets before considering private visibility. No repository settings have been changed.
