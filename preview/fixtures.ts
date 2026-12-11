@@ -11,7 +11,7 @@ export const dailyControlRoomApi={get:async(from:string,to:string)=>{
  const depts=[{name:'Carpenters',n:42},{name:'Painters',n:21},{name:'Stagehands',n:10},{name:'Plasterers',n:8},{name:'Riggers',n:5}].map((d,i)=>({id:String(i),name:d.name,n:d.n,...blank()}));
  for(let t=Date.parse(from+'T00:00:00Z');t<=Date.parse(to+'T00:00:00Z')&&days.length<31;t+=ms){
   const d=new Date(t),dow=d.getUTCDay(),day={date:date(t),...blank()},weekend=dow===0||dow===6;
-  for(let i=0;i<base.length;i++){const p=base[i],n=weekend?0:p.crew;const r=row(n,p.rate,weekend?0:p.po,date(t)!==to,i===0&&!weekend?3:0);add(productions[i],r);add(day,r);day.headcount+=0}
+  for(let i=0;i<base.length;i++){const p=base[i],n=weekend?0:p.crew;const r=row(n,p.rate+(weekend?0:(dow-3)*8),weekend?0:Math.round(p.po*(0.65+dow*0.13)),date(t)!==to,i===0&&!weekend?3:0);add(productions[i],r);add(day,r);day.headcount+=0}
   day.headcount=weekend?0:base.reduce((s,p)=>s+p.crew,0);
   if(!weekend){let remaining=day.labour;depts.forEach((dep,i)=>{let amount=i===depts.length-1?remaining:Math.round(day.labour*dep.n/86);remaining-=amount;const r=row(dep.n,0,0,date(t)!==to);r.labour=amount;r.verified_labour=date(t)!==to?amount:0;r.provisional_labour=date(t)===to?amount:0;add(dep,r)})}
   add(totals,day);days.push(day);
