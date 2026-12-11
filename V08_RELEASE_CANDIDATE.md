@@ -11,3 +11,6 @@
 3. Test real attendance, draft/verified transitions, PO issue/void, pay run guard, and compare totals to Ben's accounts. Confirm VAT, PAYE withholding configuration, management allocation and manual invoice policy. Confirm historical hire calculation and source date conventions.
 4. Review active UAT-Changes branch separately; RC1 does not integrate unrelated changes from that branch. Resolve merge conflicts explicitly.
 5. Keep finance repair and daily dashboard review PRs open pending UAT. No main merge or deployment yet. Never silently correct historical/finalised data.
+
+## First CI run (48853816208)
+969/977 tests passed; 47/50 suites passed. Frontend type-check and build passed. Seven assertions expected guest read access denied by existing global policy; keep restrictions, test authorized staff and denial. Excel residual allocation now requires exact sum and anchor, at most one penny per line from exact Excel share. MD-only daily routes explicitly registered; new HTTP authorization tests. Accounting and access-policy choices require owner acceptance before deployment.

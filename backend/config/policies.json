@@ -433,7 +433,9 @@
       "PUT /api/attendance/:crewMemberId/:date",
       "GET /api/attendance/summary",
       "GET /api/attendance/export",
-      "POST /api/ladders/:id/clear"
+      "POST /api/ladders/:id/clear",
+      "GET /api/dashboard/daily-control-room",
+      "GET /api/dashboard/daily-close"
     ]
   },
   "construction_accountant": {
