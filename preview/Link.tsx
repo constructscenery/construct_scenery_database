@@ -1,2 +1,2 @@
 import React from 'react';
-export default function Link({href,children,...props}:React.AnchorHTMLAttributes<HTMLAnchorElement>){return <a {...props} href={href} onClick={e=>{e.preventDefault();window.dispatchEvent(new CustomEvent('preview-detail',{detail:{href,label:e.currentTarget.textContent}}))}}>{children}</a>}
+export default function Link({href,children,onClick,...props}:React.AnchorHTMLAttributes<HTMLAnchorElement>){return <a {...props} href={href} onClick={e=>{e.preventDefault();onClick?.(e);if(href==='/dashboard'){window.scrollTo({top:0,behavior:'smooth'});return}window.dispatchEvent(new CustomEvent('preview-detail',{detail:{href,label:e.currentTarget.textContent}}))}}>{children}</a>}

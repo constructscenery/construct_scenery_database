@@ -1,5 +1,5 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const map={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','application/javascript'],'/app.css':['app.css','text/css'],'/logo.png':['logo.png','image/png']};
+const map={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','application/javascript'],'/app.css':['app.css','text/css'],'/theoffice_logo_square.png':['theoffice_logo_square.png','image/png'],'/theoffice_logo_wide.png':['theoffice_logo_wide.png','image/png']};
 for(const [file] of Object.values(map))if(!fs.existsSync(path.join(__dirname,'dist',file)))throw Error('Preview build missing '+file);
 http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost');
