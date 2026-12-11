@@ -4,3 +4,5 @@ Each production has one combined workforce and finance card. Date selector appli
 Period views: Today, Yesterday, current Monday–Sunday week to date, calendar month to date, or chosen day. Trade counts are distinct people within the period; crew-days shown for longer views. Period labour and POs shown separately from current cumulative budget/costs. No historical cumulative snapshot implied. Minimal typography-first cards, no combined company totals in primary view.
 
 Interaction: production overview defaults to collapsed job headers; a single selected job expands its workforce, current budget and period activity. Selecting another closes the previous job, selecting the same closes it. Period changes and background refresh preserve selection. Production and cost report links retained within expanded details. Keyboard-operable buttons and expanded state.
+
+Expanded workforce metrics include Riggers and Stags (canonical crew trade Stagehands), using the existing per-production trade headcounts; no additional data entry. Total crew includes other trades.
