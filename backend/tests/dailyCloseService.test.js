@@ -36,3 +36,20 @@ test('retry of an existing observation skips all mutable financial source reads'
  expect(query.mock.calls[1][1]).toEqual(['2026-12-11']);
  expect(release).toHaveBeenCalledTimes(1);
 });
+
+ test.each([true,false])('concurrent insert serialization failure: committed winner=%s',async(winner)=>{
+ const conflict=Object.assign(Error('serialization failure'),{code:'40001'});
+ let rolledBack=false;
+ const query=jest.fn(async(sql)=>{
+  if(sql==='ROLLBACK'){rolledBack=true;return {rows:[]};}
+  if(sql.startsWith('SELECT report_date'))return {rows:rolledBack&&winner?[{report_date:'2026-12-11'}]:[]};
+  if(sql.includes('INSERT INTO'))throw conflict;
+  return {rows:[]};
+ });
+ const release=jest.fn();
+ const result=captureDailyClose({connect:async()=>({query,release})});
+ if(winner)await expect(result).resolves.toEqual({date:'2026-12-11',created:false});
+ else await expect(result).rejects.toBe(conflict);
+ expect(query.mock.calls.slice(-2)).toEqual([['ROLLBACK'],['SELECT report_date FROM daily_control_room_snapshots WHERE report_date=$1',['2026-12-11']]]);
+ expect(release).toHaveBeenCalledTimes(1);
+});
