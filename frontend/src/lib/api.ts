@@ -2170,6 +2170,7 @@ export type ProductionPLTotals = {
   /** FB-03: null when no production has a budget */
   budget_revenue: number | null; labour_charged: number; materials_charged: number; profit_loss: number | null; management_costs: number;
   budgeted_count?: number;
+  budgeted_labour?:number; budgeted_materials?:number; unbudgeted_labour?:number; unbudgeted_materials?:number;
 };
 export type ProductionPLResponse = {
   generated_at: string; vat_basis: 'ex_vat'; productions: ProductionPLItem[]; totals: ProductionPLTotals;
