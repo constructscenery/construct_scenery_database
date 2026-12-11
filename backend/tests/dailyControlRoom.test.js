@@ -18,3 +18,11 @@ test('verified rate snapshots, Sunday premiums and missing rate',async()=>{
  expect(await price(r)).toBe(41569);
  expect(await price({...r,applied_daily_rate:null})).toBeNull();
 });
+
+test('trade headcounts are isolated by production and exclude non-worked and duplicates',async()=>{
+ const day='2026-12-11',r=(production_id,crew_member_id,crew_trade,worked=true)=>({production_id,production_name:production_id,crew_member_id,crew_trade,day,source:'attendance',worked});
+ const duplicate=r('a','dup','Painters');
+ const result=await summarize({from:day,to:day,evidence:[r('a','1','Carpenters'),r('a','2','Painters'),r('b','1','Carpenters'),r('b','3','Painters',false),duplicate,duplicate],roster:[],pos:[],price:async()=>10000});
+ expect(result.productions.find(p=>p.id==='a').trade_headcounts).toEqual([{trade:'Carpenters',headcount:1},{trade:'Painters',headcount:1}]);
+ expect(result.productions.find(p=>p.id==='b').trade_headcounts).toEqual([{trade:'Carpenters',headcount:1}]);
+});

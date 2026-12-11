@@ -65,7 +65,7 @@ function present(b) {
  recorded:b.recorded,unrecorded:b.unrecorded,unpriced:b.unpriced,duplicate:b.duplicate};
 }
 async function summarize({evidence,roster,pos,from,to,price}) {
- const total=bucket(),prods=new Map(),depts=new Map(),days=new Map();
+ const total=bucket(),prods=new Map(),depts=new Map(),days=new Map(),prodTrades=new Map();
  for(let d=from;d<=to;d=offset(d,1)) days.set(d,bucket());
  const group=(map,id,name)=>{if(!map.has(id))map.set(id,{id,name,b:bucket()});return map.get(id).b;};
  const buckets=r=>[total,group(prods,r.production_id,r.production_name),group(depts,r.crew_trade||'Unassigned',r.crew_trade||'Unassigned'),days.get(r.day)];
@@ -77,6 +77,13 @@ async function summarize({evidence,roster,pos,from,to,price}) {
   const bs=buckets(r);
   if(dupes.has(k)){for(const b of bs)b.duplicate++;continue;}
   for(const b of bs){b.recorded++;if(r.worked){b.people.add(r.crew_member_id);b.crew_days++;}b.ot_hours+=Number(r.overtime||0);}
+  if(r.worked){
+   const trade=String(r.crew_trade||'Unassigned').trim();
+   if(!prodTrades.has(r.production_id))prodTrades.set(r.production_id,new Map());
+   const trades=prodTrades.get(r.production_id);
+   if(!trades.has(trade))trades.set(trade,new Set());
+   trades.get(trade).add(r.crew_member_id);
+  }
   let amount;
   try {amount=await price(r);} catch {amount=null;}
   if(amount===null||!Number.isSafeInteger(amount)||amount<0){for(const b of bs)b.unpriced++;continue;}
@@ -87,7 +94,7 @@ async function summarize({evidence,roster,pos,from,to,price}) {
  const poSeen=new Set();
  for(const r of pos){if(poSeen.has(r.id))continue;poSeen.add(r.id);const amount=pence(r.net_amount);for(const b of [total,group(prods,r.production_id,r.production_name),days.get(r.day)])b[r.status==='approved'?'po_approved_pence':'po_pending_pence']+=amount;}
  const list=m=>[...m.values()].map(({id,name,b})=>({id,name,...present(b)})).sort((a,b)=>b.labour-a.labour||a.name.localeCompare(b.name));
- return {from,to,totals:present(total),productions:list(prods),departments:list(depts),days:[...days].map(([date,b])=>({date,...present(b)}))};
+ return {from,to,totals:present(total),productions:list(prods).map(p=>({...p,trade_headcounts:[...(prodTrades.get(p.id)||new Map())].map(([trade,people])=>({trade,headcount:people.size}))})),departments:list(depts),days:[...days].map(([date,b])=>({date,...present(b)}))};
 }
 function makePricer(db) {
  const rates=new Map();

@@ -4,8 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import TopBar from '@/components/TopBar';
 import ProductionPLCard from '@/components/dashboard/ProductionPLCard';
-import DailyControlRoom from '@/components/dashboard/DailyControlRoom';
-import BudgetPosition from '@/components/dashboard/BudgetPosition';
+import ProductionSnapshots from '@/components/dashboard/ProductionSnapshots';
 import ContactCardShare from '@/components/dashboard/ContactCardShare';
 import WorkforceComparison from '@/components/dashboard/WorkforceComparison';
 import ManagementFinance from '@/components/dashboard/ManagementFinance';
@@ -154,15 +153,8 @@ export default function MDDashboard() {
       <main className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6">
 
         {isMD && <>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-slate-900">Production overview</h2><p className="text-sm text-slate-500 mt-1">Daily operating figures, current budget position and actions needing attention.</p></div>
-            <nav aria-label="Dashboard quick links" className="flex flex-wrap gap-2"><a href="#daily-overview" className="min-h-11 flex items-center rounded-lg px-3 border border-slate-200 bg-white text-sm font-medium text-[#69466F]">Daily figures</a><a href="#current-budget" className="min-h-11 flex items-center rounded-lg px-3 border border-slate-200 bg-white text-sm font-medium text-[#69466F]">Budget</a><a href="#management-actions" className="min-h-11 flex items-center rounded-lg px-3 border border-slate-200 bg-white text-sm font-medium text-[#69466F]">Actions</a></nav>
-          </div>
-          <div id="daily-overview" className="scroll-mt-24"><DailyControlRoom refreshKey={refreshTick} /></div>
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-            <div id="current-budget" className="xl:col-span-2 scroll-mt-24 min-w-0"><BudgetPosition refreshKey={refreshTick}/></div>
-            <div id="management-actions" className="scroll-mt-24 min-w-0"><ManagementActions data={data} variance={variance}/></div>
-          </div>
+          <ProductionSnapshots refreshKey={refreshTick}/>
+          <ManagementActions data={data} variance={variance}/>
           <h2 className="text-base font-semibold text-slate-700 border-t border-slate-200 pt-4">Weekly and detailed reporting</h2>
         </>}
 

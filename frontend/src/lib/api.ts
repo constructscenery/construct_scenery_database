@@ -2162,7 +2162,7 @@ export type ProductionPLItem = {
   labour_charged: number; labour_booked: number; labour_unbooked: number; draft_timesheets: number;
   /** draft labour from HOD attendance not yet on a timesheet (included in labour_unbooked) */
   labour_attendance?: number;
-  materials_charged: number; materials_po: number; materials_po_approved: number; materials_hire: number;
+  materials_charged: number; materials_po: number; materials_po_approved: number; materials_hire: number; po_count?: number; po_total_all?: number;
   management_costs: number;
   profit_loss: number | null; profit_pct: number | null;
 };
@@ -3371,7 +3371,7 @@ export type DailyControlNumbers = {
 };
 export type DailyControlRoomResponse = {
  from:string; to:string; today:string; generated_at:string; vat_basis:'ex_vat'; basis:string; totals:DailyControlNumbers;
- productions:(DailyControlNumbers & {id:string;name:string})[];
+ productions:(DailyControlNumbers & {id:string;name:string;trade_headcounts?:{trade:string;headcount:number}[]})[];
  departments:(DailyControlNumbers & {id:string;name:string})[];
  days:(DailyControlNumbers & {date:string})[];
 };
