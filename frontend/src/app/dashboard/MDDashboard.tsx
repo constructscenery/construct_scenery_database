@@ -5,6 +5,7 @@ import Link from 'next/link';
 import TopBar from '@/components/TopBar';
 import ProductionPLCard from '@/components/dashboard/ProductionPLCard';
 import DailyControlRoom from '@/components/dashboard/DailyControlRoom';
+import BudgetPosition from '@/components/dashboard/BudgetPosition';
 import ContactCardShare from '@/components/dashboard/ContactCardShare';
 import WorkforceComparison from '@/components/dashboard/WorkforceComparison';
 import ManagementFinance from '@/components/dashboard/ManagementFinance';
@@ -144,7 +145,7 @@ export default function MDDashboard() {
     { label: 'Active Productions', value: String(costSummary?.length ?? data?.active_productions.length ?? '—'), change: 'Active now', up: null, icon: Clapperboard, color: 'bg-blue-50 text-blue-600', href: '/productions' },
     { label: 'Crew on weekly timesheets', value: String(crew?.total_active_crew ?? '—'), change: `${weekLabel} · on timesheets`, up: null, icon: Users, color: 'bg-blue-50 text-blue-600', href: `/timesheets?week_ending_date=${shownWeek}` },
     { label: 'Weekly Labour Cost', value: labour ? fmt(labour.total_labour_this_week) : '—', change: weekLabel, up: null, icon: ShoppingCart, color: 'bg-orange-50 text-orange-600', href: '/pay-runs' },
-    { label: 'Pending Approvals', value: String(pendingTotal), change: pendingDetail, up: null, icon: AlertCircle, color: 'bg-amber-50 text-amber-600', href: '/purchase-orders' },
+    { label: 'Pending Approvals', value: data ? String(pendingTotal) : '—', change: pendingDetail, up: null, icon: AlertCircle, color: 'bg-amber-50 text-amber-600', href: '/purchase-orders' },
   ];
 
   return (
@@ -152,7 +153,18 @@ export default function MDDashboard() {
       <TopBar title="Managing Director Dashboard" subtitle={today} />
       <main className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6">
 
-        {isMD && <DailyControlRoom refreshKey={refreshTick} />}
+        {isMD && <>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div><h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-slate-900">Production overview</h2><p className="text-sm text-slate-500 mt-1">Daily operating figures, current budget position and actions needing attention.</p></div>
+            <nav aria-label="Dashboard quick links" className="flex flex-wrap gap-2"><a href="#daily-overview" className="min-h-11 flex items-center rounded-lg px-3 border border-slate-200 bg-white text-sm font-medium text-[#69466F]">Daily figures</a><a href="#current-budget" className="min-h-11 flex items-center rounded-lg px-3 border border-slate-200 bg-white text-sm font-medium text-[#69466F]">Budget</a><a href="#management-actions" className="min-h-11 flex items-center rounded-lg px-3 border border-slate-200 bg-white text-sm font-medium text-[#69466F]">Actions</a></nav>
+          </div>
+          <div id="daily-overview" className="scroll-mt-24"><DailyControlRoom refreshKey={refreshTick} /></div>
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div id="current-budget" className="xl:col-span-2 scroll-mt-24 min-w-0"><BudgetPosition refreshKey={refreshTick}/></div>
+            <div id="management-actions" className="scroll-mt-24 min-w-0"><ManagementActions data={data} variance={variance}/></div>
+          </div>
+          <h2 className="text-base font-semibold text-slate-700 border-t border-slate-200 pt-4">Weekly and detailed reporting</h2>
+        </>}
 
         {/* Week selector */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -208,8 +220,8 @@ export default function MDDashboard() {
         {isMD && (
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 md:gap-6">
             <div className="order-3 xl:order-1 xl:col-span-3"><WorkforceComparison week={shownWeek || ''} productions={crew?.breakdown ?? []} refreshKey={refreshTick} /></div>
-            <div className="order-2 xl:col-span-2"><ManagementFinance key={refreshTick} /></div>
-            <div className="order-1 xl:order-3"><ManagementActions data={data} variance={variance} /></div>
+            <div className="order-2 xl:col-span-3"><ManagementFinance key={refreshTick} /></div>
+
           </div>
         )}
 

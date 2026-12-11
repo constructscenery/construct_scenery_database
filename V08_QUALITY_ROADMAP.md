@@ -20,3 +20,6 @@ CI is not a substitute for staging. Confirm secure backup restore on isolated da
 
 ## Security increment — sensitive data
 Guest access to decrypted IT credentials and export downloads removed, with explicit staff role gates and no-store responses. Existing accountant/coordinator access retained pending owner approval of a narrower role matrix. Tests verify 401/403, no underlying DB/download call on denial and no-store on successful reads. Forecasting writes, other guest access to payroll/crew reports, and export storage protection remain for review. The repository is public; owner should review whether this is intentional, and check Git history for secrets before considering private visibility. No repository settings have been changed.
+
+## Desktop simulation implementation
+Production overview and anchor navigation; daily data exceptions link to source modules; current budget consumption and Management Action Centre side by side, ahead of legacy weekly reports. Existing dark mode/sidebar unchanged. Budget position uses the existing production P&L API, not simulation figures. Unbudgeted costs shown separately; no forecast/cash inference. Device/browser acceptance and exact daily SQL integration remain required. Existing detailed P&L and reports retained. 
