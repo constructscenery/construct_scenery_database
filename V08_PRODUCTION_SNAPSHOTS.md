@@ -6,3 +6,5 @@ Period views: Today, Yesterday, current Monday–Sunday week to date, calendar m
 Interaction: production overview defaults to collapsed job headers; a single selected job expands its workforce, current budget and period activity. Selecting another closes the previous job, selecting the same closes it. Period changes and background refresh preserve selection. Production and cost report links retained within expanded details. Keyboard-operable buttons and expanded state.
 
 Expanded workforce metrics include Riggers and Stags (canonical crew trade Stagehands), using the existing per-production trade headcounts; no additional data entry. Total crew includes other trades.
+
+Dashboard Add job opens the existing production creation modal, with return to dashboard after create/cancel. New jobs use existing status, contract, audit and budget flow; active/pre-production jobs appear automatically. No duplicate dashboard records or separate data entry. Removed job status subtitle from collapsed headers.

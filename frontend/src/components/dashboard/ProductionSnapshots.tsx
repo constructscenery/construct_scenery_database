@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {RefreshCw,ChevronDown} from 'lucide-react';
+import {RefreshCw,ChevronDown,Plus} from 'lucide-react';
 import {dailyControlRoomApi,dashboardNewApi,type DailyControlRoomResponse,type ProductionPLResponse} from '@/lib/api';
 const ukToday=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
 const shift=(d:string,n:number)=>new Date(Date.parse(d+'T00:00:00Z')+86400000*n).toISOString().slice(0,10);
@@ -9,7 +9,6 @@ type Period='Today'|'Yesterday'|'Week'|'Month'|'Date';
 const displayDate=(d:string)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/London'});
 const gbp=(n:number|null|undefined)=>n==null?'—':n.toLocaleString('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:0,maximumFractionDigits:0});
 const exact=(n:number|null|undefined)=>n==null?'—':n.toLocaleString('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:2,maximumFractionDigits:2});
-const phase:Record<string,string>={pre_production:'Pre-production',active_build:'Active build',strike:'Strike'};
 function Metric({label,value,detail,tone='text-slate-900'}:{label:string;value:number|null|undefined;detail?:string;tone?:string}){return <div className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd title={exact(value)} className={'text-xl md:text-2xl font-semibold tracking-tight tabular-nums break-words mt-1 '+tone}>{gbp(value)}</dd>{detail&&<p className="text-[11px] text-slate-500 mt-1">{detail}</p>}</div>}
 export default function ProductionSnapshots({refreshKey=0}:{refreshKey?:number}){
  const [today,setToday]=useState(ukToday),[selected,setSelected]=useState(ukToday),[period,setPeriod]=useState<Period>('Today'),[tick,setTick]=useState(0);
@@ -30,7 +29,7 @@ export default function ProductionSnapshots({refreshKey=0}:{refreshKey?:number})
  <div><h2 className="text-xl font-semibold tracking-tight text-slate-900">Production overview</h2><p className="text-xs text-slate-500 mt-1">{periodLabel} · Ex VAT</p></div>
  <div className="flex flex-wrap items-center gap-2"><div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Reporting period">
  {(['Today','Yesterday','Week','Month','Date'] as Period[]).map(v=><button type="button" key={v} aria-pressed={period===v} onClick={()=>setPeriod(v)} className={'min-h-10 rounded-md px-3 text-sm font-medium transition-colors '+(period===v?'bg-slate-900 text-white':'text-slate-600 hover:bg-white')}>{v}</button>)}
- </div>{period==='Date'&&<input aria-label="Workforce date" type="date" max={today} value={selected} onChange={e=>{if(e.target.value&&e.target.value<=today)setSelected(e.target.value)}} className="min-h-11 rounded-lg border border-slate-200 px-2 text-sm"/>}<button type="button" aria-label="Refresh production snapshots" onClick={()=>setTick(x=>x+1)} className="min-h-11 min-w-11 grid place-items-center text-[#69466F]"><RefreshCw size={17}/></button></div>
+ </div>{period==='Date'&&<input aria-label="Workforce date" type="date" max={today} value={selected} onChange={e=>{if(e.target.value&&e.target.value<=today)setSelected(e.target.value)}} className="min-h-11 rounded-lg border border-slate-200 px-2 text-sm"/>}<Link href="/productions?new=1" className="min-h-11 inline-flex items-center gap-1.5 px-3 rounded-lg text-sm font-semibold text-[#69466F] border border-slate-200 bg-white hover:bg-slate-50"><Plus size={16}/> Add job</Link><button type="button" aria-label="Refresh production snapshots" onClick={()=>setTick(x=>x+1)} className="min-h-11 min-w-11 grid place-items-center text-[#69466F]"><RefreshCw size={17}/></button></div>
  </header>
  {(dailyError||plError)&&<p role="alert" className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">Some feeds could not refresh. Available figures may be from their last successful refresh; unavailable values are shown as —.</p>}
  {!items.length&&<p role="status" className="text-sm p-4 text-slate-500">{pl&&current?'No productions returned.':'Loading production snapshots…'}</p>}
@@ -42,7 +41,7 @@ export default function ProductionSnapshots({refreshKey=0}:{refreshKey?:number})
  const expanded=expandedId===id;
  return <article key={id} className="snapshot-card min-w-0 bg-white border border-slate-200 rounded-xl overflow-hidden">
  <h3 className="m-0"><button type="button" id={'job-header-'+id} aria-expanded={expanded} aria-controls={'job-panel-'+id} onClick={()=>setExpandedId(v=>v===id?null:id)} className="job-toggle w-full min-h-16 flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#69466F]">
- <span className="min-w-0"><span className="block text-base font-semibold text-slate-900 break-words">{name}</span><span className="block text-xs font-normal text-slate-500 mt-0.5">{p?phase[p.status]||p.status:'Financial snapshot unavailable'}</span></span>
+ <span className="min-w-0"><span className="block text-base font-semibold text-slate-900 break-words">{name}</span> </span>
  <span className="flex items-center gap-3 shrink-0">{ratio!=null&&<span className={'text-xs font-medium tabular-nums '+(ratio>100?'text-red-700':ratio>=85?'text-amber-700':'text-slate-500')}>{Math.round(ratio)}% used</span>}<ChevronDown aria-hidden="true" size={18} className={'text-slate-500 transition-transform '+(expanded?'rotate-180':'')}/></span>
  </button></h3>
  <div id={'job-panel-'+id} role="region" aria-labelledby={'job-header-'+id} hidden={!expanded} className="job-panel border-t border-slate-100 p-4">
