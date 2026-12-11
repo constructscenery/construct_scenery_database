@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { pence, pounds, withholding } = require('../services/financialMath');
 const { encrypt, decrypt } = require('../config/crypto');
 const { recordWeeklyLabour } = require('../services/labourCostService');
 const { logAudit } = require('../services/auditService');
@@ -86,9 +87,8 @@ const getPayRunPreview = async (req, res) => {
     const items = timesheets.map(ts => {
       const gross        = parseFloat(ts.grand_total || 0);
       const isPAYE       = ts.employment_status === 'paye';
-      const withholdRate = isPAYE ? parseFloat(ts.paye_withholding_rate || 0) / 100 : 0;
-      const withholdAmt  = Math.round(gross * withholdRate * 100) / 100;
-      const netAmount    = Math.round((gross - withholdAmt) * 100) / 100;
+      const withholdAmt  = withholding(gross, isPAYE ? (ts.paye_withholding_rate || 0) : 0);
+      const netAmount    = pounds(pence(gross) - pence(withholdAmt));
 
       return {
         timesheet_id:       ts.id,
@@ -219,8 +219,7 @@ const createPayRun = async (req, res) => {
     const items = timesheets.map(ts => {
       const gross        = parseFloat(ts.grand_total || 0);
       const isPAYE       = ts.employment_status === 'paye';
-      const withholdRate = isPAYE ? parseFloat(ts.paye_withholding_rate || 0) / 100 : 0;
-      const withholdAmt  = Math.round(gross * withholdRate * 100) / 100;
+      const withholdAmt  = withholding(gross, isPAYE ? (ts.paye_withholding_rate || 0) : 0);
 
       return {
         pay_run_id:         payRun.id,
@@ -229,7 +228,7 @@ const createPayRun = async (req, res) => {
         employment_type:    ts.employment_status,
         gross_amount:       gross,
         withholding_amount: withholdAmt,
-        net_amount:         Math.round((gross - withholdAmt) * 100) / 100,
+        net_amount:         pounds(pence(gross) - pence(withholdAmt)),
         sort_code:          encrypt(decrypt(ts.sort_code)),
         account_number:     encrypt(decrypt(ts.account_number)),
         account_name:       encrypt(decrypt(ts.account_name)),
