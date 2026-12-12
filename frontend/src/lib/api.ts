@@ -3364,3 +3364,17 @@ export const productionHistoryApi = {
   setCosts: (productionId: string) =>
     request<{ rows: ProductionSetCostRow[]; totals: { labour: number; materials: number; total: number } }>(`/api/productions/${productionId}/set-costs`, { cache: 'no-store' }),
 };
+
+export type DailyControlNumbers = {
+ headcount:number; crew_days:number; ot_hours:number; provisional_labour:number; verified_labour:number; labour:number;
+ po_pending:number; po_approved:number; po_total:number; recorded:number; unrecorded:number; unpriced:number; duplicate:number;
+};
+export type DailyControlRoomResponse = {
+ from:string; to:string; today:string; generated_at:string; vat_basis:'ex_vat'; basis:string; totals:DailyControlNumbers;
+ productions:(DailyControlNumbers & {id:string;name:string})[];
+ departments:(DailyControlNumbers & {id:string;name:string})[];
+ days:(DailyControlNumbers & {date:string})[];
+};
+export const dailyControlRoomApi = {
+ get:(from:string,to:string)=>request<DailyControlRoomResponse>('/api/dashboard/daily-control-room?'+new URLSearchParams({from,to}),{cache:'no-store'}),
+};
